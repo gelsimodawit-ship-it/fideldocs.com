@@ -3393,9 +3393,26 @@ if(editorRun){
             <div><span style="font-size:.75rem;color:#5b6b8c;text-transform:uppercase;letter-spacing:.1em;font-weight:800">${lang === 'am' ? 'ቃላት' : 'Words'}</span><div style="font-size:1.3rem;font-weight:800;color:#092c75">${fixed.split(/\s+/).filter(Boolean).length}</div></div>
             <div><span style="font-size:.75rem;color:#5b6b8c;text-transform:uppercase;letter-spacing:.1em;font-weight:800">${lang === 'am' ? 'ማሻሻያዎች' : 'Changes'}</span><div style="font-size:1.3rem;font-weight:800;color:#15803d">${issuesFixed}</div></div>
           </div>
-          ${downloadResult(baseName(editorSelected.name) + '-edited.txt', blob)}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+  <button id="copyEditedBtn" class="btn btn-navy btn-sm" style="flex:1;">📋 ${lang === 'am' ? 'የተስተካከለውን ጽሑፍ ቅዳ' : 'Copy Cleaned Text'}</button>
+  <div style="flex:1;">${downloadResult(baseName(editorSelected.name) + '-edited.txt', blob)}</div>
+</div>
         </div>
       `;
+       const copyBtn = document.getElementById('copyEditedBtn');
+if(copyBtn){
+  copyBtn.addEventListener('click', async ()=>{
+    try {
+      await navigator.clipboard.writeText(fixed);
+      copyBtn.innerHTML = `✅ ${lang === 'am' ? 'ተቀድቷል!' : 'Copied!'}`;
+      setTimeout(()=>{
+        copyBtn.innerHTML = `📋 ${lang === 'am' ? 'የተስተካከለውን ጽሑፍ ቅዳ' : 'Copy Cleaned Text'}`;
+      }, 2500);
+    } catch(e) {
+      alert(lang === 'am' ? 'መቅዳት አልተቻለም።' : 'Could not copy.');
+    }
+  });
+}
     }catch(err){
       console.error(err);
       editorStatus.className = 'editor-status err';
