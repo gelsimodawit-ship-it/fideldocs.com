@@ -1173,6 +1173,11 @@ footer a:hover{color:var(--gold)}
             <span data-en="Additional instructions (optional)" data-am="ተጨማሪ መመሪያዎች (አማራጭ)">Additional instructions (optional)</span>
             <textarea id="rbNotes" placeholder="Font, spacing, deadline, or any special requirement…"></textarea>
           </label>
+           <label class="field full">
+  <span data-en="Attach document (optional)" data-am="ሰነድ አያይዝ (አማራጭ)">Attach document (optional)</span>
+  <input id="rbFile" type="file" style="padding:10px; background:var(--light); border:1px dashed var(--navy); cursor:pointer;">
+  <small style="color:var(--muted); font-size:0.75rem; margin-top:4px;" data-en="You will still need to send this file in the WhatsApp chat after clicking send." data-am="ላኩ ከለ በኋላ ፋይሉን በዋትስአፕ መላክ ይኖርብዎታል።">You will still need to send this file in the WhatsApp chat after clicking send.</small>
+</label>
 
         </div>
       </div>
@@ -2250,6 +2255,10 @@ function buildMessage(){
   lines.push(`${L ? 'ስም' : 'Name'}: ${rbName.value.trim() || '—'}`);
   lines.push(`${L ? 'ግንኙነት' : 'Contact'}: ${rbContact.value.trim() || '—'}`);
   if(rbNotes.value.trim()) lines.push(`${L ? 'ተጨማሪ መመሪያ' : 'Instructions'}: ${rbNotes.value.trim()}`);
+   const fileInput = document.getElementById('rbFile');
+if(fileInput && fileInput.files.length > 0){
+  lines.push(`${L ? 'አባሪ' : 'Attachment'}: ${fileInput.files[0].name} (${L ? 'በውይይት ይላካል' : 'will send in chat'})`);
+}
   lines.push('');
   lines.push(L ? '(ይህ ግምት ብቻ ነው። የመጨረሻው ዋጋ በFIDEL DOCS ይረጋጋጣል።)' : '(This is an estimate only. Final price confirmed by FIDEL DOCS.)');
 
