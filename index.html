@@ -1110,6 +1110,50 @@ footer a:hover{color:var(--gold)}
 
   </div>
 </section>
+   <!-- ═══ CV CHECKER ═══ -->
+<section id="ats-checker">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-en="Career Tools" data-am="የሙያ መሳሪያዎች">Career Tools</span>
+      <h2 data-en="Free CV Checker" data-am="ነፃ የሲቪ መፈተሻ">Free CV Checker</h2>
+      <p data-en="Paste your CV to check the basics employers and screening software look for. Add a job ad to see which of its keywords you are missing."
+         data-am="ቀጣሪዎች እና የማጣሪያ ሶፍትዌሮች የሚፈልጓቸውን መሠረታዊ ነገሮች ለማየት ሲቪዎን ይለጥፉ። ከሥራ ማስታወቂያ ጋር ለማነጻጸር ማስታወቂያውን ይጨምሩ።">
+        Paste your CV to check the basics employers and screening software look for. Add a job ad to see which of its keywords you are missing.
+      </p>
+    </div>
+
+    <div class="panel" style="max-width:800px;margin:0 auto">
+      <label class="field">
+        <span data-en="Your CV text" data-am="የሲቪዎ ጽሑፍ">Your CV text</span>
+        <textarea id="atsInput" rows="8"
+          data-en-ph="Paste your full CV text here…"
+          data-am-ph="ሙሉ የሲቪዎን ጽሑፍ እዚህ ይለጥፉ…"
+          placeholder="Paste your full CV text here…"></textarea>
+      </label>
+
+      <label class="field">
+        <span data-en="Job description (optional)" data-am="የሥራ ማስታወቂያ (አማራጭ)">Job description (optional)</span>
+        <textarea id="atsJob" rows="4"
+          data-en-ph="Paste the job ad to see which keywords your CV is missing…"
+          data-am-ph="ሲቪዎ የትኞቹን ቁልፍ ቃላት እንደሚጎድለው ለማየት ማስታወቂያውን ይለጥፉ…"
+          placeholder="Paste the job ad to see which keywords your CV is missing…"></textarea>
+      </label>
+
+      <button class="btn btn-primary btn-block" id="atsBtn">
+        <span>📊</span>
+        <span data-en="Check My CV" data-am="ሲቪዬን ፈትሽ">Check My CV</span>
+      </button>
+
+      <p style="font-size:.78rem;color:var(--muted);margin-top:12px"
+         data-en="Checked in your browser. Your text is not sent anywhere. This is a quick self-check, not a real employer system."
+         data-am="በአሳሽዎ ውስጥ ይፈተሻል። ጽሑፍዎ የትም አይላክም። ይህ ፈጣን ራስን መፈተሻ ነው፣ እውነተኛ የቀጣሪ ሲስተም አይደለም።">
+        Checked in your browser. Your text is not sent anywhere. This is a quick self-check, not a real employer system.
+      </p>
+
+      <div id="atsResult" style="display:none;margin-top:20px;padding:20px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)"></div>
+    </div>
+  </div>
+</section>
 
 <!-- ═══════════════════════════════════════════════════════════════
      SMART CART / PRICING
@@ -3686,7 +3730,132 @@ function maybeFireMoment(){
 /* ═══════════════════════════════════════════════════════════════
    🚀 INIT
    ═══════════════════════════════════════════════════════════════ */
+/* ═══ CV CHECKER ═══ */
+(function initCvChecker(){
+  const btn = document.getElementById('atsBtn');
+  const input = document.getElementById('atsInput');
+  const jobInput = document.getElementById('atsJob');
+  const out = document.getElementById('atsResult');
+  if(!btn || !input || !jobInput || !out) return;
 
+  const VERBS = ['managed','led','developed','created','designed','improved','increased','reduced','organized','coordinated','implemented','built','trained','delivered','achieved','supported','analyzed','planned','launched','prepared'];
+  const STOP = new Set(['with','that','this','from','have','will','your','they','their','must','able','also','more','than','such','well','other','role','position','candidate','looking','required','requirements','responsibilities','including','strong','work','team','years','year','ability','skills','the','and','for','are','our','you']);
+
+  const CHECKS = [
+    { w:10, en:'Contact details (email or phone)', am:'የመገናኛ መረጃ (ኢሜይል ወይም ስልክ)',
+      tEn:'Add your email or phone number at the top.', tAm:'ኢሜይልዎን ወይም ስልክ ቁጥርዎን ከላይ ያክሉ።',
+      test:(t)=> /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/.test(t) || /\+?\d[\d\s-]{8,}/.test(t) },
+    { w:15, en:'Work experience section', am:'የሥራ ልምድ ክፍል',
+      tEn:'Add a clear "Experience" heading.', tAm:'ግልጽ የ"Experience" ርዕስ ያክሉ።',
+      test:(t)=> /experience|employment|work history|ልምድ/.test(t) },
+    { w:15, en:'Education section', am:'የትምህርት ክፍል',
+      tEn:'Add a clear "Education" heading.', tAm:'ግልጽ የ"Education" ርዕስ ያክሉ።',
+      test:(t)=> /education|ትምህርት/.test(t) },
+    { w:15, en:'Skills section', am:'የክህሎት ክፍል',
+      tEn:'Add a "Skills" section listing your key skills.', tAm:'ዋና ክህሎቶችዎን የሚዘረዝር "Skills" ክፍል ያክሉ።',
+      test:(t)=> /skills|ክህሎት/.test(t) },
+    { w:5, en:'Short summary or profile', am:'አጭር ማጠቃለያ',
+      tEn:'Open with a 2–3 line professional summary.', tAm:'በ2–3 መስመር ሙያዊ ማጠቃለያ ይጀምሩ።',
+      test:(t)=> /summary|profile|objective|about me|ማጠቃለያ/.test(t) },
+    { w:10, en:'Bullet points', am:'ነጥብ ዝርዝር',
+      tEn:'Use bullet points to list duties and results.', tAm:'ተግባሮችን እና ውጤቶችን በነጥብ ዝርዝር ያቅርቡ።',
+      test:(t)=> (t.match(/^\s*[-•*▪●]\s+/gm) || []).length >= 3 },
+    { w:10, en:'Measurable results (numbers, %)', am:'ሊለኩ የሚችሉ ውጤቶች (ቁጥር፣ %)',
+      tEn:'Add numbers, e.g. "served 40 customers a day".', tAm:'ቁጥሮችን ያክሉ፣ ለምሳሌ "በቀን 40 ደንበኞችን አገለገልኩ"።',
+      test:(t)=> (t.match(/\b\d[\d,.]*%?/g) || []).filter(n=>!/^(19|20)\d{2}$/.test(n)).length >= 3 },
+    { w:10, en:'Strong action verbs', am:'ጠንካራ የድርጊት ቃላት',
+      tEn:'Start bullets with verbs like managed, led, built, improved.', tAm:'በ managed፣ led፣ built፣ improved ዓይነት ቃላት ይጀምሩ።',
+      test:(t)=> VERBS.filter(v=>t.includes(v)).length >= 4 },
+    { w:5, en:'Good length (200–1000 words)', am:'ተስማሚ ርዝመት (200–1000 ቃላት)',
+      tEn:'Aim for one to two pages of text.', tAm:'ከአንድ እስከ ሁለት ገጽ ጽሑፍ ያድርጉት።',
+      test:(t,w)=> w.length >= 200 && w.length <= 1000 },
+    { w:5, en:'Dates (years) on jobs and studies', am:'ቀኖች (ዓመታት)',
+      tEn:'Add years for each job and school.', tAm:'ለእያንዳንዱ ሥራ እና ትምህርት ዓመት ያክሉ።',
+      test:(t)=> (t.match(/\b(19|20)\d{2}\b/g) || []).length >= 2 }
+  ];
+
+  function jobKeywords(job){
+    const freq = {};
+    (job.toLowerCase().match(/[a-z][a-z+#.]{3,}/g) || []).forEach(w=>{
+      w = w.replace(/\.+$/, '');
+      if(w.length < 4 || STOP.has(w)) return;
+      freq[w] = (freq[w] || 0) + 1;
+    });
+    return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,12).map(e=>e[0]);
+  }
+
+  const chip = (txt, bg, fg)=> `<span style="background:${bg};color:${fg};padding:4px 10px;border-radius:999px;font-size:.8rem">${txt}</span>`;
+
+  btn.addEventListener('click', ()=>{
+    const L = lang === 'am';
+    const t = input.value.toLowerCase();
+    const words = t.split(/\s+/).filter(Boolean);
+
+    if(words.length < 30){
+      toast(L ? 'እባክዎ ሙሉ የሲቪ ጽሑፍ ያስገቡ' : 'Please paste your full CV text');
+      return;
+    }
+
+    let score = 0;
+    const passed = [], failed = [];
+    CHECKS.forEach(c=>{
+      if(c.test(t, words)){ score += c.w; passed.push(c); }
+      else failed.push(c);
+    });
+
+    const color = score >= 75 ? '#15803d' : score >= 50 ? '#f59e0b' : '#dc2626';
+    let html = `
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:3rem;font-weight:900;color:${color}">${score}/100</div>
+        <div style="font-weight:700;color:#092c75">${L ? 'የሲቪ ውጤት' : 'CV Score'}</div>
+      </div>`;
+
+    if(failed.length){
+      html += `<div style="margin-bottom:16px"><strong style="color:#dc2626;display:block;margin-bottom:8px">⚠️ ${L ? 'ማሻሻል የሚገባቸው' : 'To improve'}</strong>`;
+      failed.forEach(c=>{
+        html += `<div style="padding:7px 0;border-bottom:1px dashed #dbe4f3;font-size:.88rem"><b style="color:#092c75">${L ? c.am : c.en}</b><br><span style="color:#5b6b8c">${L ? c.tAm : c.tEn}</span></div>`;
+      });
+      html += `</div>`;
+    }
+
+    if(passed.length){
+      html += `<div style="margin-bottom:16px"><strong style="color:#15803d;display:block;margin-bottom:8px">✓ ${L ? 'ጥሩ የሆኑ' : 'Looking good'}</strong><div style="display:flex;flex-wrap:wrap;gap:6px">${passed.map(c=>chip(L ? c.am : c.en, '#dcfce7', '#166534')).join('')}</div></div>`;
+    }
+
+    const job = jobInput.value.trim();
+    if(job){
+      const kws = jobKeywords(job);
+      if(kws.length){
+        const hit = kws.filter(k=>t.includes(k));
+        const miss = kws.filter(k=>!t.includes(k));
+        const pct = Math.round(hit.length / kws.length * 100);
+        html += `<div style="margin-bottom:16px"><strong style="color:#092c75;display:block;margin-bottom:8px">🎯 ${L ? 'ከሥራ ማስታወቂያ ጋር ተዛማጅነት' : 'Match with the job ad'}: ${pct}%</strong>`;
+        if(miss.length){
+          html += `<div style="display:flex;flex-wrap:wrap;gap:6px">${miss.map(k=>chip(k, '#fee2e2', '#991b1b')).join('')}</div>
+          <div style="font-size:.8rem;color:#5b6b8c;margin-top:8px">${L ? 'እነዚህ ቃላት በእውነት ከሚመለከቱዎት ብቻ ወደ ሲቪዎ ያክሉ።' : 'Only add these words where they honestly describe you.'}</div>`;
+        }else{
+          html += `<div style="color:#15803d;font-weight:600">✓ ${L ? 'ሁሉም ዋና ቃላት ተገኝተዋል' : 'All main keywords found'}</div>`;
+        }
+        html += `</div>`;
+      }
+    }
+
+    html += `
+      <div style="background:#fdf3cf;padding:16px;border-radius:10px;text-align:center;margin-top:20px">
+        <strong style="color:#092c75;display:block;margin-bottom:8px">${L ? 'ሲቪዎን እናሻሽልልዎ?' : 'Want us to fix your CV?'}</strong>
+        <a href="#pricing" onclick="setTimeout(()=>{ document.getElementById('rbService').value = 'cv'; updateEstimate(); }, 300);" class="btn btn-primary" style="width:100%">${L ? 'የሲቪ ዲዛይን አገልግሎት ይዘዙ' : 'Order CV Design'}</a>
+      </div>`;
+
+    out.innerHTML = html;
+    out.style.display = 'block';
+    out.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  // Result text is built in one language, so hide it when the language changes
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{ out.style.display = 'none'; });
+  });
+})();
    async function convertViaAPI(file, targetFormat){
   const msg = lang === 'am'
     ? 'መቀየር አልተቻለም። እባክዎ በዋትስአፕ ያግኙን።'
