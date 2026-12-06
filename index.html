@@ -3235,7 +3235,7 @@ const upsellHtml = `
     <p style="font-size:0.85rem; color:#5b6b8c; margin-bottom:12px;">
       ${lang === 'am' ? 'ትክክለኛ ፎርማት፣ ዲዛይን ወይም ሙሉ ሰነድ ማስተካከል ከፈለጉ እኛ እንርዳዎታለን።' : 'We can format, design, or completely polish your document for you.'}
     </p>
-    <a href="#pricing" onclick="closeModal()" class="btn btn-primary" style="width:100%; padding:10px; font-size:0.9rem;">
+    <a href="#pricing" onclick="closeModal(); setTimeout(()=>{ document.getElementById('rbService').value = '${tool.cat === 'image' ? 'formatting' : 'pdfword'}'; updateEstimate(); }, 300);" class="btn btn-primary" style="width:100%; padding:10px; font-size:0.9rem;">
       ${lang === 'am' ? 'አሁን ያዘዙ' : 'Order Professional Service'}
     </a>
   </div>
