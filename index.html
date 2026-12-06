@@ -1362,17 +1362,32 @@ footer a:hover{color:var(--gold)}
   display:flex;
   flex-direction:column;
   gap:8px;
+   position:relative;
 }
 
 .tool-card:hover{
-  transform:translateY(-3px);
-  box-shadow:var(--shadow);
-  border-color:#c3d5f5;
+  transform:translateY(-5px);
+box-shadow:0 12px 28px rgba(9,44,117,.12);
+border-color:var(--blue);
 }
 
 .tool-card .ti{font-size:1.5rem}
 .tool-card strong{color:var(--navy);font-size:.95rem;font-weight:800}
 .tool-card small{color:var(--muted);font-size:.79rem;line-height:1.45}
+   .tool-badge{
+  position:absolute;
+  top:12px;
+  right:12px;
+  font-size:.6rem;
+  font-weight:900;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:#15803d;
+  background:#dcfce7;
+  padding:3px 8px;
+  border-radius:6px;
+  border:1px solid #bbf7d0;
+}
 
 .privacy-note{
   display:flex;
@@ -3089,6 +3104,7 @@ function renderTools(){
 
   grid.innerHTML = list.map(t=>`
     <div class="tool-card" data-id="${t.id}">
+    <span class="tool-badge">${lang === 'am' ? 'ነፃ' : 'Free'}</span>
       <span class="ti">${t.icon}</span>
       <strong>${lang === 'am' ? t.am : t.en}</strong>
       <small>${lang === 'am' ? t.dAm : t.dEn}</small>
@@ -3209,11 +3225,28 @@ async function runTool(tool){
     const outputs = await tool.run(selectedFiles, opts);
     if(!outputs || !outputs.length) throw new Error(lang === 'am' ? 'ምንም ውጤት አልተፈጠረም።' : 'No output was produced.');
 
-    resultsEl.innerHTML = outputs.map(o => downloadResult(o.name, o.blob)).join('');
-    statusEl.className = 'status ok';
-    statusEl.textContent = lang === 'am'
-      ? `✓ ተጠናቅቋል — ${outputs.length} ፋይል(ዎች) ዝግጁ ናቸው።`
-      : `✓ Done — ${outputs.length} file(s) ready.`;
+    const downloadsHtml = outputs.map(o => downloadResult(o.name, o.blob)).join('');
+
+const upsellHtml = `
+  <div style="margin-top:20px; padding:16px; background:#fdf3cf; border:1px solid #fde047; border-radius:12px; text-align:center;">
+    <div style="font-weight:800; color:#092c75; margin-bottom:6px; font-size:0.95rem;">
+      ${lang === 'am' ? 'ተጨማሪ እገዛ ይፈልጋሉ?' : 'Need professional help with this?'}
+    </div>
+    <p style="font-size:0.85rem; color:#5b6b8c; margin-bottom:12px;">
+      ${lang === 'am' ? 'ትክክለኛ ፎርማት፣ ዲዛይን ወይም ሙሉ ሰነድ ማስተካከል ከፈለጉ እኛ እንርዳዎታለን።' : 'We can format, design, or completely polish your document for you.'}
+    </p>
+    <a href="#pricing" onclick="closeModal()" class="btn btn-primary" style="width:100%; padding:10px; font-size:0.9rem;">
+      ${lang === 'am' ? 'አሁን ያዘዙ' : 'Order Professional Service'}
+    </a>
+  </div>
+`;
+
+resultsEl.innerHTML = downloadsHtml + upsellHtml;
+
+statusEl.className = 'status ok';
+statusEl.textContent = lang === 'am'
+  ? `✓ ተጠናቅቋል — ${outputs.length} ፋይል(ዎች) ዝግጁ ናቸው።`
+  : `✓ Done — ${outputs.length} file(s) ready.`;
   }catch(err){
     console.error(err);
     statusEl.className = 'status err';
